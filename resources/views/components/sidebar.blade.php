@@ -26,17 +26,17 @@
        'compras' => [
             ['url' => route('compras.index'), 'label' => 'Requisiciones', 'active' => request()->routeIs('compras.*') && !request()->routeIs('proveedores.*')],
             ['url' => route('proveedores.index'), 'label' => 'Proveedores', 'active' => request()->routeIs('proveedores.*')],
-           [
-        'url' => route('compras.autorizadas'),
-        'label' => 'Órdenes autorizadas',
-        'active' => request()->routeIs('compras.autorizadas')
-    ],
-    [
-            'url' => route('rechazadas'),
-        'label' => 'Órdenes rechazadas',
-        'active' => request()->routeIs('rechazadas')
-    ],
-        ],
+                [
+                'url' => route('compras.autorizadas'),
+                'label' => 'Órdenes autorizadas',
+                'active' => request()->routeIs('compras.autorizadas')
+                ],
+                [
+                'url' => route('compras.rechazadas'),
+                'label' => 'Órdenes rechazadas',
+                'active' => request()->routeIs('compras.rechazadas')
+            ],
+                    ],
         'gerencia' => [
             ['url' => route('gerencia.index'), 'label' => 'Por autorizar', 'active' => request()->routeIs('gerencia.*')],
         ],
