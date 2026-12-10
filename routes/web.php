@@ -119,10 +119,10 @@ Route::middleware('auth')->group(function () {
                 ->name('cotizaciones.store');
 
             Route::get('/rechazadas', [ComprasController::class, 'rechazadas'])
-                ->name('compras.rechazadas');
+                ->name('rechazadas');
 
             Route::post('/{requisicion}/reabrir', [ComprasController::class, 'reabrirRequisicion'])
-                ->name('compras.reabrir');
+                ->name('reabrir');
         });
 
     /*

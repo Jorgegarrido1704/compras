@@ -32,9 +32,9 @@
         'active' => request()->routeIs('compras.autorizadas')
     ],
     [
-            'url' => route('compras.rechazadas'),
+            'url' => route('rechazadas'),
         'label' => 'Órdenes rechazadas',
-        'active' => request()->routeIs('compras.rechazadas')
+        'active' => request()->routeIs('rechazadas')
     ],
         ],
         'gerencia' => [
