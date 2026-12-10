@@ -33,7 +33,7 @@
     ],
     [
             'url' => route('compras.rechazadas'),
-        'label' => 'Órdenes autorizadas',
+        'label' => 'Órdenes rechazadas',
         'active' => request()->routeIs('compras.rechazadas')
     ],
         ],
