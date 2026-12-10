@@ -143,4 +143,44 @@ class ComprasController extends Controller
 
         return back()->with('exito', "Factura de {$ordenCompra->folio} guardada.");
     }
+
+    public function rechazadas()
+    {
+        $requisiciones = Requisicion::with([
+            'solicitante',
+            'cotizaciones.proveedor',
+            'cotizaciones.ordenCompra',
+        ])
+            ->where('estatus', 'rechazada_solicitante')
+            ->latest()
+            ->paginate(15);
+
+        return view('compras.rechazadas', compact('requisiciones'));
+    }
+
+    public function reabrirRequisicion(Request $request, Requisicion $requisicion)
+    {
+        DB::transaction(function () use ($request, $requisicion) {
+
+            $requisicion = Requisicion::whereKey($requisicion->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            abort_unless(
+                $requisicion->estatus === 'rechazada_solicitante',
+                409,
+                'Esta requisición no está rechazada por el solicitante.'
+            );
+
+            $requisicion->cambiarEstatus(
+                'en_cotizacion',
+                $request->user()->id,
+                'Requisición reabierta por Compras para revisar o generar una nueva cotización.'
+            );
+        });
+
+        return redirect()
+            ->route('compras.show', $requisicion)
+            ->with('exito', 'Requisición reabierta. Ya puedes capturar una nueva cotización.');
+    }
 }

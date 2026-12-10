@@ -117,6 +117,12 @@ Route::middleware('auth')->group(function () {
             // Guardar cotización
             Route::post('/{requisicion}/cotizaciones', [ComprasController::class, 'storeCotizacion'])
                 ->name('cotizaciones.store');
+
+            Route::get('/rechazadas', [ComprasController::class, 'rechazadas'])
+                ->name('rechazadas');
+
+            Route::post('/{requisicion}/reabrir', [ComprasController::class, 'reabrirRequisicion'])
+                ->name('reabrir');
         });
 
     /*

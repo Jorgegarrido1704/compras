@@ -31,6 +31,11 @@
         'label' => 'Órdenes autorizadas',
         'active' => request()->routeIs('compras.autorizadas')
     ],
+    [
+            'url' => route('compras.rechazadas'),
+        'label' => 'Órdenes autorizadas',
+        'active' => request()->routeIs('compras.rechazadas')
+    ],
         ],
         'gerencia' => [
             ['url' => route('gerencia.index'), 'label' => 'Por autorizar', 'active' => request()->routeIs('gerencia.*')],
