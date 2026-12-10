@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\OrdenCompra;
 use App\Models\Requisicion;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RequisicionController extends Controller
 {
