@@ -99,30 +99,30 @@ Route::middleware('auth')->group(function () {
             Route::get('/', [ComprasController::class, 'index'])
                 ->name('index');
 
-            // Órdenes de compra autorizadas
-            // IMPORTANTE:
-            // El grupo ya agrega "compras.", por eso aquí solo va "autorizadas"
+            // Órdenes autorizadas
             Route::get('/autorizadas', [ComprasController::class, 'autorizadas'])
                 ->name('autorizadas');
 
-            // Cargar factura de una orden autorizada
+            // Órdenes rechazadas
+            Route::get('/rechazadas', [ComprasController::class, 'rechazadas'])
+                ->name('rechazadas');
+
+            // Cargar factura
             Route::post('/ordenes/{ordenCompra}/factura', [ComprasController::class, 'subirFactura'])
                 ->name('ordenes.factura');
 
-            // Detalle de una requisición
-            // Debe ir después de /autorizadas
-            Route::get('/{requisicion}', [ComprasController::class, 'show'])
-                ->name('show');
+            // Reabrir requisición
+            Route::post('/{requisicion}/reabrir', [ComprasController::class, 'reabrirRequisicion'])
+                ->name('reabrir');
 
             // Guardar cotización
             Route::post('/{requisicion}/cotizaciones', [ComprasController::class, 'storeCotizacion'])
                 ->name('cotizaciones.store');
 
-            Route::get('/rechazadas', [ComprasController::class, 'rechazadas'])
-                ->name('rechazadas');
-
-            Route::post('/{requisicion}/reabrir', [ComprasController::class, 'reabrirRequisicion'])
-                ->name('reabrir');
+            // Detalle de requisición (ruta dinámica al final)
+            Route::get('/{requisicion}', [ComprasController::class, 'show'])
+                ->whereNumber('requisicion')
+                ->name('show');
         });
 
     /*
