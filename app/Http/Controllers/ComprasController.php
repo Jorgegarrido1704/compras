@@ -85,24 +85,27 @@ class ComprasController extends Controller
             $orden = OrdenCompra::create([
                 'cotizacion_id' => $cotizacion->id,
                 'folio' => OrdenCompra::generarFolio(),
-                'estatus' => 'pendiente_autorizacion',
+                'estatus' => 'pendiente_solicitante',
             ]);
 
             $orden->historial()->create([
                 'estatus_anterior' => null,
-                'estatus_nuevo' => 'pendiente_autorizacion',
+                'estatus_nuevo' => 'pendiente_solicitante',
                 'user_id' => $request->user()->id,
-                'comentario' => 'Enviada a autorización de gerencia',
+                'comentario' => 'Enviada a autorización del solicitante',
             ]);
 
             $cotizacion->requisicion->cambiarEstatus(
-                'pendiente_autorizacion',
+                'pendiente_solicitante',
                 $request->user()->id,
-                'Cotización enviada a gerencia'
+                'Cotización enviada al solicitante para su autorización'
             );
         });
 
-        return back()->with('exito', 'Cotización enviada a autorización de gerencia.');
+        return back()->with(
+            'exito',
+            'Cotización enviada al solicitante para su autorización.'
+        );
     }
 
     public function subirFactura(Request $request, OrdenCompra $ordenCompra)

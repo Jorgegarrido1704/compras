@@ -71,6 +71,17 @@ Route::middleware('auth')->group(function () {
 
             Route::post('/servicio', [RequisicionController::class, 'store_servicio'])
                 ->name('store_servicio');
+
+            Route::get('/cotizaciones', [RequisicionController::class, 'cotizaciones'])
+                ->name('cotizaciones');
+
+            Route::post('/cotizaciones/{ordenCompra}/autorizar',
+                [RequisicionController::class, 'autorizarCotizacion'])
+                ->name('cotizaciones.autorizar');
+
+            Route::post('/cotizaciones/{ordenCompra}/rechazar',
+                [RequisicionController::class, 'rechazarCotizacion'])
+                ->name('cotizaciones.rechazar');
         });
 
     /*

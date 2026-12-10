@@ -3,8 +3,25 @@
 
     $items = match ($rol) {
         'solicitante' => [
-            ['url' => route('solicitante.nueva'), 'label' => 'Nueva requisición', 'active' => request()->routeIs('solicitante.nueva')],
-            ['url' => route('solicitante.index'), 'label' => 'Mis requisiciones', 'active' => request()->routeIs('solicitante.index')],
+           [
+            'url' => route('solicitante.index'),
+            'label' => 'Mis requisiciones',
+            'active' => request()->routeIs('solicitante.index'),
+        ],
+
+        [
+            'url' => route('solicitante.nueva'),
+            'label' => 'Nueva requisición',
+            'active' => request()->routeIs('solicitante.nueva'),
+        ],
+
+        // NUEVA OPCIÓN
+        [
+            'url' => route('solicitante.cotizaciones'),
+            'label' => 'Autorizar cotizaciones',
+            'active' => request()->routeIs('solicitante.cotizaciones*'),
+        ],
+
         ],
        'compras' => [
             ['url' => route('compras.index'), 'label' => 'Requisiciones', 'active' => request()->routeIs('compras.*') && !request()->routeIs('proveedores.*')],
