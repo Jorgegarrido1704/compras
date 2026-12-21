@@ -93,9 +93,11 @@
                             @if ($o->pdf_path)
                                 <a href="{{ asset('storage/' . $o->pdf_path) }}" target="_blank" class="text-ledger hover:underline text-xs">Orden de compra</a>
                             @endif
-                            @if ($o->factura_path)
-                                <a href="{{ asset('storage/' . $o->factura_path) }}" target="_blank" class="text-ledger hover:underline text-xs">Factura</a>
-                            @endif
+                            @foreach ($o->archivos as $a)
+                                <a href="{{ asset('storage/' . $a->path) }}" target="_blank" title="{{ $a->nombre_original }}" class="text-ledger hover:underline text-xs">
+                                    {{ ['po' => 'PO', 'factura' => 'Factura', 'evidencia' => 'Evidencia'][$a->tipo] ?? $a->tipo }}
+                                </a>
+                            @endforeach
                             @if ($o->estatus === 'pendiente_pago')
                                 <form method="POST" action="{{ route('contabilidad.marcar-pagada', $o) }}" class="inline">
                                     @csrf

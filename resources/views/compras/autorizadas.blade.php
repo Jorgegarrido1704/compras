@@ -48,20 +48,45 @@
                     </button>
                 </div>
 
-                <div x-show="abierto" x-cloak class="mt-5 pt-5 border-t border-line grid md:grid-cols-2 gap-4">
-                    <form method="POST" action="{{ route('compras.ordenes.factura', $o) }}" enctype="multipart/form-data" class="bg-paper border border-line rounded-sm p-4 space-y-3">
-                        @csrf
-                        <div class="text-xs uppercase tracking-wide text-stamp-neutral font-medium">Cargar factura</div>
-                        <input type="file" name="factura" accept="application/pdf" required
-                               class="w-full border border-line rounded-sm px-3 py-2 bg-white text-sm">
-                        <input type="date" name="fecha_pago_programada" required min="{{ now()->toDateString() }}" value="{{ now()->toDateString() }}"
-                               class="w-full border border-line rounded-sm px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-ledger/40 focus:border-ledger">
-                        <button type="submit" class="w-full bg-ledger text-white font-medium px-4 py-2 rounded-sm hover:bg-ledger-dark transition-colors text-sm">
-                            Guardar factura
-                        </button>
-                    </form>
+              <div x-show="abierto" x-cloak class="mt-5 pt-5 border-t border-line grid md:grid-cols-2 gap-4">
+                        @if ($errors->any())
+                            <div class="md:col-span-2 text-sm text-red-700">{{ $errors->first() }}</div>
+                        @endif
 
-                </div>
+                        @if (! $o->archivos->contains('tipo', 'po'))
+                            @if ($o->estatus === 'autorizada')
+                                <form method="POST" action="{{ route('compras.ordenes.factura', $o) }}" enctype="multipart/form-data" class="bg-paper border border-line rounded-sm p-4 space-y-3">
+                                    @csrf
+                                    <div class="text-xs uppercase tracking-wide text-stamp-neutral font-medium">Cargar PO</div>
+                                    <input type="file" name="po" accept="application/pdf" required class="w-full border border-line rounded-sm px-3 py-2 bg-white text-sm">
+                                    <label class="block text-xs">Fecha de pago programada</label>
+                                    <input type="date" name="fecha_pago_programada" required min="{{ now()->toDateString() }}" value="{{ now()->toDateString() }}" class="w-full border border-line rounded-sm px-3 py-2 bg-white">
+                                    <button type="submit" class="w-full bg-ledger text-white font-medium px-4 py-2 rounded-sm hover:bg-ledger-dark text-sm">Guardar y enviar PO</button>
+                                </form>
+                            @endif
+                        @else
+                            <form method="POST" action="{{ route('compras.ordenes.comprobantes', $o) }}" enctype="multipart/form-data" class="bg-paper border border-line rounded-sm p-4 space-y-3">
+                                @csrf
+                                <div class="text-xs uppercase tracking-wide text-stamp-neutral font-medium">Factura y evidencia</div>
+                                <label class="block text-xs">Facturas (PDF o XML)</label>
+                                <input type="file" name="facturas[]" multiple accept=".pdf,.xml" class="w-full border border-line rounded-sm px-3 py-2 bg-white text-sm">
+                                <label class="block text-xs">Fotos de evidencia</label>
+                                <input type="file" name="evidencias[]" multiple accept="image/jpeg,image/png,image/webp" class="w-full border border-line rounded-sm px-3 py-2 bg-white text-sm">
+                                <button type="submit" class="w-full bg-ledger text-white font-medium px-4 py-2 rounded-sm hover:bg-ledger-dark text-sm">Subir archivos</button>
+                            </form>
+
+                            <div class="bg-paper border border-line rounded-sm p-4 text-sm space-y-1">
+                                <div class="text-xs uppercase tracking-wide text-stamp-neutral font-medium">Archivos cargados</div>
+                                @foreach ($o->archivos as $a)
+                                    <div>
+                                        {{ ucfirst($a->tipo) }}: {{ $a->nombre_original }}
+                                        <a href="{{ asset('storage/'.$a->path) }}" target="_blank" class="underline">Ver</a>
+                                        <a href="{{ asset('storage/'.$a->path) }}" download="{{ $a->nombre_original }}" class="underline ml-2">Descargar</a>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
             </div>
         @endforeach
     </div>

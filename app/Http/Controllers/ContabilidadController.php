@@ -16,12 +16,19 @@ class ContabilidadController extends Controller
             'cotizacion.proveedor',
             'requisicion.solicitante',
             'requisicion.archivos',
+            'archivos',
         ]);
 
         $estatus = $request->query('estatus', 'pendiente_pago');
         if ($estatus !== '') {
             $query->where('estatus', $estatus);
         }
+
+        // Las pendientes de pago solo aparecen con el expediente completo
+        $query->where(function ($q) {
+            $q->where('estatus', '!=', 'pendiente_pago')
+                ->orWhere(fn ($c) => $c->expedienteCompleto());
+        });
 
         $ordenes = $query
             ->orderByRaw('fecha_pago_programada IS NULL, fecha_pago_programada ASC')
@@ -41,6 +48,10 @@ class ContabilidadController extends Controller
     public function marcarPagada(Request $request, OrdenCompra $ordenCompra)
     {
         abort_unless($ordenCompra->estatus === 'pendiente_pago', 422);
+
+        if (! OrdenCompra::whereKey($ordenCompra->id)->expedienteCompleto()->exists()) {
+            return back()->with('exito', "Faltan documentos para pagar {$ordenCompra->folio}.");
+        }
 
         $ordenCompra->update(['fecha_pago_real' => now()]);
         $ordenCompra->cambiarEstatus('pagada', $request->user()->id, 'Pago realizado');

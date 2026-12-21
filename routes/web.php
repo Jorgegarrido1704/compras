@@ -108,9 +108,11 @@ Route::middleware('auth')->group(function () {
                 ->name('rechazadas');
 
             // Cargar factura
-            Route::post('/ordenes/{ordenCompra}/factura', [ComprasController::class, 'subirFactura'])
+            Route::post('/ordenes/{ordenCompra}/factura', [ComprasController::class, 'subirPO'])
                 ->name('ordenes.factura');
 
+            Route::post('ordenes/{ordenCompra}/comprobantes', [ComprasController::class, 'subirComprobantes'])
+                ->name('ordenes.comprobantes');
             // Reabrir requisición
             Route::post('/{requisicion}/reabrir', [ComprasController::class, 'reabrirRequisicion'])
                 ->name('reabrir');

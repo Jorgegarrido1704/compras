@@ -105,4 +105,18 @@ class OrdenCompra extends Model
             'comentario' => $comentario,
         ]);
     }
+
+    public function archivos()
+    {
+        return $this->hasMany(OrdenCompraArchivo::class);
+    }
+
+    public function scopeExpedienteCompleto($query)
+    {
+        return $query
+            ->whereHas('cotizacion', fn ($q) => $q->whereNotNull('pdf_path'))
+            ->whereHas('archivos', fn ($q) => $q->where('tipo', 'po'))
+            ->whereHas('archivos', fn ($q) => $q->where('tipo', 'factura'))
+            ->whereHas('archivos', fn ($q) => $q->where('tipo', 'evidencia'));
+    }
 }

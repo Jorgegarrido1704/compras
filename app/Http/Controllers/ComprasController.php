@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrdenCompraPO;
 use App\Models\Cotizacion;
 use App\Models\OrdenCompra;
 use App\Models\Proveedor;
 use App\Models\Requisicion;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class ComprasController extends Controller
 {
@@ -27,11 +30,14 @@ class ComprasController extends Controller
 
     public function autorizadas(Request $request)
     {
-        $query = OrdenCompra::with(['cotizacion.proveedor', 'requisicion.solicitante'])
-            ->where('estatus', 'autorizada')
-            ->latest();
-
-        $ordenes = $query->paginate(15)->withQueryString();
+        $ordenes = OrdenCompra::with(['cotizacion.proveedor', 'requisicion.solicitante', 'archivos'])
+            ->where(function ($q) {
+                $q->where('estatus', 'autorizada')
+                    ->orWhereHas('archivos', fn ($a) => $a->where('tipo', 'po'));
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
 
         return view('compras.autorizadas', compact('ordenes'));
     }
@@ -108,7 +114,7 @@ class ComprasController extends Controller
         );
     }
 
-    public function subirFactura(Request $request, OrdenCompra $ordenCompra)
+    /*public function subirFactura(Request $request, OrdenCompra $ordenCompra)
     {
         abort_unless($ordenCompra->estatus === 'autorizada', 422);
 
@@ -142,6 +148,82 @@ class ComprasController extends Controller
         });
 
         return back()->with('exito', "Factura de {$ordenCompra->folio} guardada.");
+    }*/
+
+    public function subirPO(Request $request, OrdenCompra $ordenCompra)
+    {
+        if ($ordenCompra->estatus !== 'autorizada') {
+            return back()->with('exito', "La PO de {$ordenCompra->folio} ya fue cargada.");
+        }
+
+        $data = $request->validate([
+            'fecha_pago_programada' => ['required', 'date', 'after_or_equal:today'],
+            'po' => ['required', 'file', 'mimes:pdf', 'max:10240'],
+        ]);
+
+        $archivo = $request->file('po');
+        $path = $archivo->store('po/'.$ordenCompra->folio, 'public');
+        $nombre = $archivo->getClientOriginalName();
+
+        DB::transaction(function () use ($ordenCompra, $data, $path, $nombre, $request) {
+            $ordenCompra->archivos()->create([
+                'tipo' => 'po',
+                'path' => $path,
+                'nombre_original' => $nombre,
+                'subido_por' => $request->user()->id,
+            ]);
+
+            $ordenCompra->update(['fecha_pago_programada' => $data['fecha_pago_programada']]);
+
+            $ordenCompra->cambiarEstatus('pendiente_pago', $request->user()->id, 'PO cargada por compras');
+            $ordenCompra->requisicion->cambiarEstatus('pendiente_pago', $request->user()->id, 'PO cargada, en espera de pago');
+        });
+
+        // AJUSTA: cómo identificas al encargado de almacén y al solicitante
+        $correos = collect([
+            config('compras.almacen_email'),
+            $ordenCompra->requisicion->solicitante?->email,
+        ])
+            ->filter()->unique()->values()->all();
+
+        if (empty($correos)) {
+            return back()->with('exito', 'PO guardada, pero no se encontraron destinatarios.');
+        }
+
+        try {
+            Mail::to($correos)->send(new OrdenCompraPO($ordenCompra, $path, $nombre));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('exito', 'PO guardada, pero el correo NO se pudo enviar.');
+        }
+
+        return back()->with('exito', "PO de {$ordenCompra->folio} guardada y enviada.");
+    }
+
+    public function subirComprobantes(Request $request, OrdenCompra $ordenCompra)
+    {
+        abort_unless($ordenCompra->archivos()->where('tipo', 'po')->exists(), 422);
+
+        $request->validate([
+            'facturas' => ['required_without:evidencias', 'array'],
+            'facturas.*' => ['file', 'mimes:pdf,xml', 'max:10240'],
+            'evidencias' => ['required_without:facturas', 'array'],
+            'evidencias.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ]);
+
+        foreach (['facturas' => 'factura', 'evidencias' => 'evidencia'] as $campo => $tipo) {
+            foreach ($request->file($campo, []) as $archivo) {
+                $ordenCompra->archivos()->create([
+                    'tipo' => $tipo,
+                    'path' => $archivo->store("{$campo}/{$ordenCompra->folio}", 'public'),
+                    'nombre_original' => $archivo->getClientOriginalName(),
+                    'subido_por' => $request->user()->id,
+                ]);
+            }
+        }
+
+        return back()->with('exito', "Archivos de {$ordenCompra->folio} guardados.");
     }
 
     public function rechazadas()
