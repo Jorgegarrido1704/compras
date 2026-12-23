@@ -29,7 +29,9 @@ class OrdenCompraPO extends Mailable
         $folio = e($this->orden->folio);
         $fecha = e(Carbon::parse($this->orden->fecha_pago_programada)->format('d/m/Y'));
 
-        return new Content(htmlString: "<p>Hola,</p><p>Se adjunta la PO de la orden <strong>{$folio}</strong>.</p><p>Fecha de pago programada: {$fecha}</p>");
+        return new Content(htmlString: "<p>Hola,</p><p>Se adjunta la PO de la orden <strong>{$folio}</strong>.</p>
+        <p>Favor de tomar una fotografia como evidencia una vez que llega el producto y mandarla a Dafne Flores.</p>
+        <p>Fecha de pago programada: {$fecha}</p>");
     }
 
     public function attachments(): array
